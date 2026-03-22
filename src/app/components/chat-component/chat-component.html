@@ -1,0 +1,71 @@
+<div class="chat-container">
+  <!-- Header -->
+  <div class="chat-header">
+    <h1>🤖 AI Chatbot</h1>
+    <button class="clear-btn" (click)="clearChat()">Clear Chat</button>
+  </div>
+
+  <!-- API Key Input -->
+  <div class="api-key-container" *ngIf="!apiKey">
+    <input 
+      type="password" 
+      class="api-key-input" 
+      [(ngModel)]="userApiKey" 
+      placeholder="Enter your Groq API key..."
+    >
+    <button 
+      class="save-key-btn" 
+      (click)="saveApiKey()"
+      [disabled]="!userApiKey.trim()">
+      Save
+    </button>
+  </div>
+  <div class="api-key-set" *ngIf="apiKey">
+    <span>API Key: ****</span>
+    <button class="change-key-btn" (click)="clearApiKey()">Change</button>
+  </div>
+
+  <!-- Messages Area -->
+  <div class="chat-messages" #chatContainer>
+    <div *ngFor="let message of messages" 
+         class="message" 
+         [class.user]="message.role === 'user'" 
+         [class.assistant]="message.role === 'assistant'">
+      <div class="message-content">
+        <div class="message-text">{{ message.content }}</div>
+        <div class="message-timestamp">
+          {{ message.timestamp | date:'shortTime' }}
+        </div>
+      </div>
+    </div>
+    
+    <!-- Loading Indicator -->
+    <div *ngIf="isLoading" class="message assistant">
+      <div class="message-content">
+        <div class="loading-dots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input Area -->
+  <div class="chat-input-container">
+    <input 
+      type="text" 
+      class="chat-input" 
+      [(ngModel)]="userInput" 
+      (keyup)="onKeyPress($event)"
+      placeholder="Type your message..."
+      [disabled]="isLoading"
+    >
+    <button 
+      class="send-btn" 
+      (click)="sendMessage()"
+      [disabled]="isLoading || !userInput.trim()">
+      {{ isLoading ? 'Sending...' : 'Send' }}
+    </button>
+  </div>
+</div>
